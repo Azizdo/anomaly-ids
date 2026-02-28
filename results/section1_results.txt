@@ -1,0 +1,73 @@
+======================================================================
+SECTION 1: CENTRALIZED ANOMALY-BASED IDS WITH ISOLATION FOREST
+======================================================================
+
+1.1 TRAINING SETUP
+----------------------------------------------------------------------
+Data Used: Monday (benign traffic only for training)
+Model: Isolation Forest (scikit-learn)
+Justification: Anomaly detection allows training on benign-only data,
+  detecting any deviation as potential attack. This is realistic for
+  zero-day detection where attack signatures are unknown.
+Contamination Parameter: 0.3 (30% expected anomalies)
+  Justification: Principled parameter for anomaly-based IDS when training
+  exclusively on benign data. The contamination parameter in Isolation
+  Forest represents the expected proportion of anomalous samples in the
+  training set. At 0.3 (30%), we set a decision threshold that balances:
+  - Strong detection of attacks (high recall)
+  - Acceptable false alarm rate for operational use
+  - Neither too strict (avoiding false negatives) nor too loose (avoiding
+    excessive false positives). This reflects a security-first perspective
+    where missing attacks is worse than generating false alarms.
+
+1.2 ANOMALY MAPPING TO IDS LABELS
+----------------------------------------------------------------------
+Isolation Forest Prediction Mapping:
+  -1 (anomaly) -> 0 (attack/alert)
+  +1 (normal) -> 1 (benign/safe)
+
+Why Anomaly Detection is Appropriate:
+Anomaly-based IDS is crucial when:
+  1. Attack labels are missing or unreliable in production data
+  2. Zero-day exploits with unknown signatures must be detected
+  3. Baseline 'normal' behavior is well-defined by benign traffic
+  4. Deviation from learned normality indicates compromise or attack
+
+1.3 QUANTITATIVE PERFORMANCE EVALUATION
+----------------------------------------------------------------------
+Confusion Matrix:
+  [[6901 2249]  <- Predicted as...
+   [118340 294136]]  (True labels: attack/benign)
+
+Precision: 0.0551
+  -> 5.51% of predicted attacks are true attacks
+
+Recall: 0.7542
+  -> 75.42% of actual attacks are detected
+
+F1-Score: 0.1027
+  -> Harmonic mean of Precision and Recall
+
+False Positive Rate (FPR): 0.2869
+  -> 28.69% of benign traffic falsely marked as attack
+
+False Negative Rate (FNR): 0.2458
+  -> 24.58% of actual attacks go undetected
+
+SECURITY INTERPRETATION
+----------------------------------------------------------------------
+Which error is more dangerous: FPR or FNR?
+
+  -> FNR (False Negative Rate) is MORE DANGEROUS for IDS
+
+Justification:
+  * FNR misses real attacks -> attackers bypass IDS undetected
+  * Missed attacks can cause data breach, system compromise, etc.
+  * FPR causes false alarms -> operational overhead but no security loss
+  * In security, missing one attack is worse than 100 false alarms
+
+Performance Analysis:
+  Detection Capability (Recall): 75.42%
+  False Alarm Rate (FPR): 28.69%
+  -> This IDS favours detection with acceptable false alarms
+  -> Good security-usability trade-off

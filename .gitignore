@@ -1,0 +1,7 @@
+# Data files
+*.csv
+data/*.csv
+
+# Python
+__pycache__/
+*.log
